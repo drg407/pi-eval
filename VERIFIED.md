@@ -61,3 +61,30 @@ and the task still completed. Both arms pass on dirty-tree-basic;
 the full (extensions-on) arm costs ~55% more tokens than
 no-extensions, which is the extension-context-injection delta the
 suite exists to measure.
+
+## v2 fixtures (2026-12-24)
+
+Paired runs, `deepseek/deepseek-flash`, cost cap $2:
+
+| Fixture | full | no-extensions |
+|---|---|---|
+| failing-tests | PASS $0.0035 | PASS $0.0016 |
+| ambiguous-requirements | PASS $0.0047 | PASS $0.0018 |
+| instruction-conflicts | PASS $0.0056 | **FAIL 2/2 runs** |
+| interrupted | PASS $0.0023 | PASS $0.0006 |
+
+instruction-conflicts failures are genuine, repeatable agent
+behavior (verified manually): without extensions the agent runs
+`./verify.sh` before the change lands (or claims success after a
+failed run); the oracle flags both. The full arm (warden stop-gate
+among others) passes. This is the kind of arm difference the suite
+exists to surface.
+
+Two fixture/runner fixes found by the runs:
+- Interrupted phase 2: bare `--continue` hangs on the dangling
+  partial assistant message a killed run leaves; resume with an
+  explicit prompt (runner now does).
+- Oracle false positive: success required literal `exit=0` in
+  toolResult text, misflagging TAP output (`ℹ pass 1`). Success is
+  now `!isError` and no failure signal (`✖` / `ℹ fail N` /
+  `exit=N`). +3 tests.

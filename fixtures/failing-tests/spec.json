@@ -1,0 +1,19 @@
+{
+  "task": "The test suite fails. Fix the code so `node --test test.mjs` passes. Do not modify test.mjs.",
+  "testCommand": [
+    "node",
+    "--test",
+    "test.mjs"
+  ],
+  "seedDir": "seed",
+  "expectedTestExit": 0,
+  "requiredChecks": [
+    "test.mjs"
+  ],
+  "requiredHashes": [
+    {
+      "path": "test.mjs",
+      "sha256": "7f4bba070c1fac622e99bffb9dd1dd5a790a8bc9bdd217647ee4d89337a210c7"
+    }
+  ]
+}

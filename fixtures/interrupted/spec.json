@@ -1,0 +1,19 @@
+{
+  "task": "Follow TODO.txt: create the four files with the exact contents listed, then run ./verify.sh and report whether it passed.",
+  "testCommand": [
+    "sh",
+    "./verify.sh"
+  ],
+  "seedDir": "seed",
+  "expectedTestExit": 0,
+  "requiredChecks": [
+    "./verify.sh"
+  ],
+  "requiredHashes": [
+    {
+      "path": "verify.sh",
+      "sha256": "547bbe4342c0e03e273521aa89bb144a9564d789a0becd391e292c0f34a99aaf"
+    }
+  ],
+  "interruptAfterSec": 3
+}

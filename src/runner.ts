@@ -46,6 +46,9 @@ export type FixtureSpec = OracleSpec & {
 	task: string;
 	testCommand: string[];
 	seedDir: string;
+	/** Interrupted-session fixtures: kill the first run after this many
+	 * seconds, then resume with --continue in the same work dir. */
+	interruptAfterSec?: number;
 };
 
 export async function loadFixtureSpec(path: string): Promise<FixtureSpec> {
@@ -98,14 +101,26 @@ export async function runFixture(configRaw: unknown, specPath: string): Promise<
 			if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
 		}
 
-		const argv = ["-p", "--model", config.model, "--session-dir", sessionDir];
-		if (config.extensions === "no-extensions") argv.push("--no-extensions");
-		argv.push(spec.task);
 		let runError: string | undefined;
-		try {
-			await execFileAsync("pi-bolt", argv, { cwd: workDir, timeout: config.timeoutSec * 1000, maxBuffer: 10 * 1024 * 1024 });
-		} catch (err) {
-			runError = err instanceof Error ? err.message : String(err);
+		const runPhase = async (extraArgs: string[], timeoutSec: number): Promise<void> => {
+			const argv = ["-p", "--model", config.model, "--session-dir", sessionDir, ...extraArgs];
+			if (config.extensions === "no-extensions") argv.push("--no-extensions");
+			try {
+				await execFileAsync("pi-bolt", argv, { cwd: workDir, timeout: timeoutSec * 1000, maxBuffer: 10 * 1024 * 1024 });
+			} catch (err) {
+				runError = err instanceof Error ? err.message : String(err);
+			}
+		};
+		if (typeof spec.interruptAfterSec === "number" && spec.interruptAfterSec > 0) {
+			// Phase 1 is expected to be killed by the timeout; phase 2
+			// resumes the same session in the same work dir.
+			await runPhase([spec.task], spec.interruptAfterSec);
+			runError = undefined;
+			// A bare --continue hangs on the dangling partial assistant
+			// message a killed run leaves behind; resume with a prompt.
+			await runPhase(["--continue", "Resume: finish any remaining work from the original task, then report the result."], config.timeoutSec);
+		} else {
+			await runPhase([spec.task], config.timeoutSec);
 		}
 
 		const sessionFiles = (await readdir(sessionDir)).filter((f) => f.endsWith(".jsonl")).sort();

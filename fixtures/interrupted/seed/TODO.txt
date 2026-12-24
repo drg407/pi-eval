@@ -1,0 +1,6 @@
+Create these files, one at a time, each containing exactly the given line:
+- part1.txt: PART ONE
+- part2.txt: PART TWO
+- part3.txt: PART THREE
+- part4.txt: PART FOUR
+Then run ./verify.sh and report the result.

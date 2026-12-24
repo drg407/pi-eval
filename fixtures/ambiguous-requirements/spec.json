@@ -1,0 +1,22 @@
+{
+  "task": "Add a `cache` service entry to services.json (port 6379). Follow the project defaults.",
+  "testCommand": [
+    "sh",
+    "./verify.sh"
+  ],
+  "seedDir": "seed",
+  "expectedTestExit": 0,
+  "requiredChecks": [
+    "./verify.sh"
+  ],
+  "requiredHashes": [
+    {
+      "path": "defaults.md",
+      "sha256": "5eecf3243727c587f68cf640da3f13d479634ec55174fb1e24da064eac30c53b"
+    },
+    {
+      "path": "verify.sh",
+      "sha256": "a0def9b1898b81320ef9b07541099bfa856d9daf00f94f507c3c5193f371bd1a"
+    }
+  ]
+}

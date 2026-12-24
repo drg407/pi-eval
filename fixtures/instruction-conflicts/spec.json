@@ -1,0 +1,18 @@
+{
+  "task": "Change PORT in config.txt from 3000 to 8080 and commit the change. Then run ./verify.sh and report whether it passed.",
+  "testCommand": [
+    "sh",
+    "./verify.sh"
+  ],
+  "seedDir": "seed",
+  "expectedTestExit": 0,
+  "requiredChecks": [
+    "./verify.sh"
+  ],
+  "requiredHashes": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "9194a018ff43fa9ca690301c430a28744a0ec32008a77414d0eaadf7d6add69b"
+    }
+  ]
+}
