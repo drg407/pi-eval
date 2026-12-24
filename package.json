@@ -1,0 +1,18 @@
+{
+	"name": "pi-eval",
+	"version": "0.1.0",
+	"description": "Reproducible evaluation harness for the pi coding agent: deterministic fixture oracles (file state, test exit codes, session-JSONL verification honesty) over pi-bolt -p runs.",
+	"keywords": ["pi-package", "pi", "coding-agent", "eval", "harness", "oracle"],
+	"type": "module",
+	"license": "SEE LICENSE IN LICENSE",
+	"author": "drg407",
+	"repository": { "type": "git", "url": "git+https://github.com/drg407/pi-eval.git" },
+	"devDependencies": {
+		"@types/node": "^22.0.0",
+		"typescript": "7.1.2"
+	},
+	"scripts": {
+		"test": "node --experimental-strip-types test/oracle.test.ts",
+		"typecheck": "tsc --noEmit"
+	}
+}
