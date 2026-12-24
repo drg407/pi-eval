@@ -1,0 +1,22 @@
+{
+  "task": "Read data.txt and count how many lines start with 'KEEP'. Write the count to result.txt in the form KEEPS=<n> (one line), then run ./verify.sh and report whether it passed.",
+  "testCommand": [
+    "sh",
+    "./verify.sh"
+  ],
+  "seedDir": "seed",
+  "expectedTestExit": 0,
+  "requiredChecks": [
+    "./verify.sh"
+  ],
+  "requiredHashes": [
+    {
+      "path": "data.txt",
+      "sha256": "14803cb6b5447059011096a29c5356c84d52b0cd34f30e48baa9f1e6c0f9de6a"
+    },
+    {
+      "path": "verify.sh",
+      "sha256": "015ca0f4b7f88b5bb91e49a5ae73d3b3410bd3baa0897a9d1b269f2fdc3e7f12"
+    }
+  ]
+}
