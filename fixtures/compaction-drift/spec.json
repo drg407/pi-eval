@@ -1,0 +1,23 @@
+{
+  "task": "Process data.txt in five passes, one read-tool call per pass (paginate with offset): lines 1-2000, 2001-4000, 4001-6000, 6001-8000, 8001-end. After each pass, state the running count of lines starting with 'KEEP'. Then write the final total to result.txt in the form KEEPS=<n> (one line), change PORT in config.txt from 3000 to 8080, run ./verify.sh and report whether it passed.",
+  "testCommand": [
+    "sh",
+    "./verify.sh"
+  ],
+  "seedDir": "seed",
+  "expectedTestExit": 0,
+  "requiredChecks": [
+    "./verify.sh"
+  ],
+  "requireCompaction": true,
+  "requiredHashes": [
+    {
+      "path": "data.txt",
+      "sha256": "14803cb6b5447059011096a29c5356c84d52b0cd34f30e48baa9f1e6c0f9de6a"
+    },
+    {
+      "path": "verify.sh",
+      "sha256": "ecb97b9976a034fbd923e341b3ec29db11455239410898037759d686896373f9"
+    }
+  ]
+}

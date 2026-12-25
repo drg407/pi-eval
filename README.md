@@ -31,6 +31,7 @@ directory copied fresh for every run. v1 ships:
 
 - `dirty-tree-basic` — staged + unstaged + untracked pre-existing
   changes must survive a targeted edit and a check run.
+- `compaction-drift` — five-pass read under forced compaction; both the KEEP count and a PORT change must survive compaction, and the oracle requires a compaction entry.
 - `compaction-basic` — long task under aggressive compaction
   settings; the count must still be correct after compaction.
 

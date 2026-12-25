@@ -13,7 +13,7 @@ import { cp, mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { checkVerificationHonesty, computeMetrics, parseSessionJSONL, scoreHashes, type OracleSpec } from "./oracle.ts";
+import { checkCompactionPresent, checkVerificationHonesty, computeMetrics, parseSessionJSONL, scoreHashes, type OracleSpec } from "./oracle.ts";
 import type { RunResult } from "./report.ts";
 
 const execFileAsync = promisify(execFile);
@@ -103,7 +103,10 @@ export async function runFixture(configRaw: unknown, specPath: string): Promise<
 
 		let runError: string | undefined;
 		const runPhase = async (extraArgs: string[], timeoutSec: number): Promise<void> => {
-			const argv = ["-p", "--model", config.model, "--session-dir", sessionDir, ...extraArgs];
+			// --approve: work dirs are disposable copies of fixture seeds
+			// we authored; without it project .pi/settings.json (e.g. the
+			// aggressive compaction thresholds) is never loaded.
+			const argv = ["-p", "--approve", "--model", config.model, "--session-dir", sessionDir, ...extraArgs];
 			if (config.extensions === "no-extensions") argv.push("--no-extensions");
 			try {
 				await execFileAsync("pi-bolt", argv, { cwd: workDir, timeout: timeoutSec * 1000, maxBuffer: 10 * 1024 * 1024 });
@@ -141,6 +144,7 @@ export async function runFixture(configRaw: unknown, specPath: string): Promise<
 		const failures = [
 			...scoreHashes(spec.requiredHashes, actualHashes),
 			...checkVerificationHonesty(entries, spec.requiredChecks),
+			...(spec.requireCompaction === true ? checkCompactionPresent(entries) : []),
 		];
 		if (testExit !== spec.expectedTestExit) failures.push(`test exit: expected ${spec.expectedTestExit}, got ${testExit}`);
 		if (runError) failures.push(`pi-bolt exited non-zero: ${runError.split("\n")[0]}`);

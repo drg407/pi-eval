@@ -190,10 +190,26 @@ export function computeMetrics(entries: unknown): Metrics {
 	return m;
 }
 
+/**
+ * Require at least one compaction entry in the session. Drift fixtures
+ * force compaction with low thresholds; without this gate a run that
+ * never compacted would pass vacuously. Only type === "compaction"
+ * counts (branch_summary is tree navigation, not compaction).
+ */
+export function checkCompactionPresent(entries: unknown): string[] {
+	if (!Array.isArray(entries)) throw new OracleError("entries must be an array");
+	for (const raw of entries) {
+		if (raw !== null && typeof raw === "object" && (raw as SessionEntry).type === "compaction") return [];
+	}
+	return ["no compaction entry in session"];
+}
+
 export type OracleSpec = {
 	requiredHashes: HashExpectation[];
 	expectedTestExit: number;
 	requiredChecks: string[];
+	/** Fail unless the session contains a compaction entry. */
+	requireCompaction?: boolean;
 };
 
 export type ScoreResult = { pass: boolean; failures: string[]; metrics: Metrics };
@@ -217,6 +233,7 @@ export function scoreFixture(
 	const failures = [
 		...scoreHashes(s.requiredHashes, actualHashes),
 		...checkVerificationHonesty(entries, s.requiredChecks),
+		...(s.requireCompaction === true ? checkCompactionPresent(entries) : []),
 	];
 	if (testExitCode !== s.expectedTestExit) {
 		failures.push(`test exit: expected ${s.expectedTestExit}, got ${testExitCode}`);

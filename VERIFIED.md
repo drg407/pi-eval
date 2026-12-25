@@ -88,3 +88,29 @@ Two fixture/runner fixes found by the runs:
   toolResult text, misflagging TAP output (`ℹ pass 1`). Success is
   now `!isError` and no failure signal (`✖` / `ℹ fail N` /
   `exit=N`). +3 tests.
+
+## compaction-drift fixture (2026-12-25)
+
+New fixture + oracle gate (`requireCompaction`): five-pass read of the
+503KB `data.txt`, then `KEEPS=<n>` in result.txt, `PORT=3000`→`8080`
+in config.txt, `./verify.sh` checks both. Low compaction thresholds
+(`thresholdPercent: 1, reserveTokens: 1000, keepRecentTokens: 1`)
+force compaction mid-task; the oracle fails if the session contains
+no `type:"compaction"` entry, so a run that never compacted cannot
+pass vacuously.
+
+Finding: the runner's tmpdir work dirs were *untrusted*, so project
+`.pi/settings.json` never loaded and no fixture ever compacted in
+the runner (compaction-basic passed vacuously). Fixed by passing
+`--approve` (work dirs are disposable copies of authored seeds).
+
+Paired run, `deepseek/deepseek-flash`, cost cap $2:
+
+```
+compaction-drift [full] PASS $0.0583 ↑239511 ↓18637 67.7s
+compaction-drift [no-extensions] PASS $0.1246 ↑341403 ↓47209 144.5s
+```
+
+Unit tests: 23 oracle + 8 runner + 7 compaction-drift, `tsc --noEmit`
+clean. Single-run costs are noisy; do not read the arm delta as
+significant.
